@@ -17,7 +17,7 @@ export default function ProductCard({ product }) {
     const res = await fetch("/api/orders", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ productId: product.id, quantity: Number(quantity) }),
+      body: JSON.stringify({ itemId: product.item_id, quantity: Number(quantity) }),
     });
     const data = await res.json();
 
@@ -25,15 +25,30 @@ export default function ProductCard({ product }) {
     if (!res.ok) {
       setMessage({ type: "error", text: data.error });
     } else {
-      setMessage({ type: "success", text: "Order placed." });
+      setMessage({
+        type: "success",
+        text: `Order placed: $${data.total_price.toFixed(2)} charged. New balance: $${data.remaining_balance.toFixed(2)}.`,
+      });
       router.refresh();
     }
   }
 
   return (
     <div className="border rounded p-4 flex flex-col gap-2">
-      <h2 className="font-medium">{product.name}</h2>
-      <p className="text-sm text-gray-600">{product.description}</p>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={`/api/catalogue/${product.item_id}/image`}
+        alt={product.product_name}
+        loading="lazy"
+        className="w-full h-40 object-cover rounded bg-gray-100"
+        onError={(e) => {
+          e.currentTarget.style.display = "none";
+        }}
+      />
+      <p className="text-xs uppercase tracking-wide text-gray-500">
+        {product.category ?? "Uncategorised"}
+      </p>
+      <h2 className="font-medium">{product.product_name}</h2>
       <p className="font-semibold">${product.price.toFixed(2)}</p>
       <form onSubmit={handleOrder} className="flex gap-2 items-center">
         <input
@@ -48,7 +63,7 @@ export default function ProductCard({ product }) {
           disabled={loading}
           className="bg-black text-white rounded px-3 py-1 disabled:opacity-50"
         >
-          {loading ? "Placing..." : "Place order"}
+          {loading ? "Buying..." : "Buy"}
         </button>
       </form>
       {message && (

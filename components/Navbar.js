@@ -12,6 +12,7 @@ export default function Navbar() {
         <Link href="/">Furniture Buyer</Link>
         <Link href="/catalogue">Catalogue</Link>
         <Link href="/orders">Orders</Link>
+        <Link href="/assistant">Assistant</Link>
       </div>
       <div>
         {status === "authenticated" ? (

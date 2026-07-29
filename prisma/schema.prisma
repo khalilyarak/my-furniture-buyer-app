@@ -7,31 +7,12 @@ generator client {
   provider = "prisma-client-js"
 }
 
+// This is the only local table. Products, balance, and orders all live in
+// the furniture shop's own API (see lib/catalogue.js) — externalUserId is
+// what identifies this local account there.
 model User {
-  id           Int     @id @default(autoincrement())
-  email        String  @unique
-  passwordHash String
-  budget       Float
-  orders       Order[]
-}
-
-model Product {
-  id          Int     @id @default(autoincrement())
-  name        String
-  description String
-  price       Float
-  image       String
-  stock       Int
-  orders      Order[]
-}
-
-model Order {
-  id        Int      @id @default(autoincrement())
-  userId    Int
-  productId Int
-  quantity  Int
-  total     Float
-  createdAt DateTime @default(now())
-  user      User     @relation(fields: [userId], references: [id])
-  product   Product  @relation(fields: [productId], references: [id])
+  id             Int    @id @default(autoincrement())
+  email          String @unique
+  passwordHash   String
+  externalUserId String
 }
